@@ -11,7 +11,7 @@ interface FastingModeProps {
 }
 
 export function FastingMode({ active }: FastingModeProps) {
-  const { active: fasting, startedAt, elapsedMs, history, startFast, endFast } =
+  const { active: fasting, startedAt, elapsedMs, history, startFast, endFast, adjustStart } =
     useFasting();
 
   // Update elapsed time every second when active
@@ -37,7 +37,7 @@ export function FastingMode({ active }: FastingModeProps) {
           </span>
 
           {/* Elapsed time */}
-          <FastingDisplay elapsedMs={elapsedMs} startedAt={startedAt} />
+          <FastingDisplay elapsedMs={elapsedMs} startedAt={startedAt} onAdjustStart={adjustStart} />
 
           {/* End fast button */}
           <button

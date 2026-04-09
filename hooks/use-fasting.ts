@@ -53,6 +53,11 @@ export function useFasting() {
     setCurrent(null);
   }, [current]);
 
+  const adjustStart = useCallback((newStartedAt: string) => {
+    if (!current?.active) return;
+    setCurrent({ ...current, startedAt: newStartedAt });
+  }, [current]);
+
   const elapsedMs = current?.active
     ? Date.now() - new Date(current.startedAt).getTime()
     : 0;
@@ -64,5 +69,6 @@ export function useFasting() {
     history,
     startFast,
     endFast,
+    adjustStart,
   };
 }
