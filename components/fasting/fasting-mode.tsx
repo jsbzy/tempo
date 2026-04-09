@@ -14,11 +14,11 @@ export function FastingMode({ active }: FastingModeProps) {
   const { active: fasting, startedAt, elapsedMs, history, startFast, endFast } =
     useFasting();
 
-  // Update elapsed time every minute when active
+  // Update elapsed time every second when active
   const [, setTick] = useState(0);
   useEffect(() => {
     if (!active || !fasting) return;
-    const id = setInterval(() => setTick((t) => t + 1), 60000);
+    const id = setInterval(() => setTick((t) => t + 1), 1000);
     return () => clearInterval(id);
   }, [active, fasting]);
 
@@ -51,7 +51,7 @@ export function FastingMode({ active }: FastingModeProps) {
               opacity: 0.8,
             }}
           >
-            I just ate
+            End fast
           </button>
         </>
       ) : (
@@ -78,7 +78,7 @@ export function FastingMode({ active }: FastingModeProps) {
                 opacity: 0.8,
               }}
             >
-              Start fasting
+              Start fast
             </button>
 
             <span
