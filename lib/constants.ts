@@ -1,4 +1,4 @@
-import { HIITPreset, Settings } from "./types";
+import { HIITPreset, FastingPreset, Settings } from "./types";
 
 export const HIIT_PRESETS: HIITPreset[] = [
   { label: "30/15", workSeconds: 30, restSeconds: 15, rounds: 8 },
@@ -23,3 +23,9 @@ export const DEFAULT_SETTINGS: Settings = {
 };
 
 export const MAX_FASTING_HISTORY = 10;
+
+export const FASTING_PRESETS: FastingPreset[] = [
+  { label: "16:8", fastHours: 16, eatHours: 8 },
+  { label: "18:6", fastHours: 18, eatHours: 6 },
+  { label: "20:4", fastHours: 20, eatHours: 4 },
+];

@@ -21,6 +21,13 @@ export interface FastingSession {
 export interface FastingState {
   startedAt: string;
   active: boolean;
+  targetHours?: number; // null = freestyle (count up), number = countdown to target
+}
+
+export interface FastingPreset {
+  label: string;
+  fastHours: number;
+  eatHours: number;
 }
 
 export interface TimerPreset {

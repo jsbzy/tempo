@@ -27,10 +27,11 @@ export function useFasting() {
     storage.set(STORAGE_KEYS.fastingHistory, history);
   }, [history]);
 
-  const startFast = useCallback(() => {
+  const startFast = useCallback((targetHours?: number) => {
     const state: FastingState = {
       startedAt: new Date().toISOString(),
       active: true,
+      targetHours,
     };
     setCurrent(state);
   }, []);
@@ -62,10 +63,19 @@ export function useFasting() {
     ? Date.now() - new Date(current.startedAt).getTime()
     : 0;
 
+  const targetMs = current?.targetHours
+    ? current.targetHours * 3600000
+    : null;
+
+  const remainingMs = targetMs ? Math.max(0, targetMs - elapsedMs) : null;
+
   return {
     active: current?.active ?? false,
     startedAt: current?.startedAt ?? null,
+    targetHours: current?.targetHours ?? null,
     elapsedMs,
+    targetMs,
+    remainingMs,
     history,
     startFast,
     endFast,

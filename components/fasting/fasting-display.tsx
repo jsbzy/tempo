@@ -4,16 +4,32 @@ import { useState, useCallback } from "react";
 
 interface FastingDisplayProps {
   elapsedMs: number;
+  remainingMs: number | null;
+  targetHours: number | null;
   startedAt: string | null;
   onAdjustStart?: (newStartedAt: string) => void;
 }
 
-export function FastingDisplay({ elapsedMs, startedAt, onAdjustStart }: FastingDisplayProps) {
-  const hours = Math.floor(elapsedMs / 3600000);
-  const minutes = Math.floor((elapsedMs % 3600000) / 60000);
-  const seconds = Math.floor((elapsedMs % 60000) / 1000);
-
+export function FastingDisplay({
+  elapsedMs,
+  remainingMs,
+  targetHours,
+  startedAt,
+  onAdjustStart,
+}: FastingDisplayProps) {
   const pad = (n: number) => n.toString().padStart(2, "0");
+
+  // Primary display: countdown if target, count up if freestyle
+  const displayMs = remainingMs !== null ? remainingMs : elapsedMs;
+  const hours = Math.floor(displayMs / 3600000);
+  const minutes = Math.floor((displayMs % 3600000) / 60000);
+  const seconds = Math.floor((displayMs % 60000) / 1000);
+
+  // Secondary: elapsed time when in countdown mode
+  const elapsedHours = Math.floor(elapsedMs / 3600000);
+  const elapsedMinutes = Math.floor((elapsedMs % 3600000) / 60000);
+
+  const isComplete = remainingMs !== null && remainingMs <= 0;
 
   const [editing, setEditing] = useState(false);
   const [editHour, setEditHour] = useState("");
@@ -47,7 +63,6 @@ export function FastingDisplay({ elapsedMs, startedAt, onAdjustStart }: FastingD
     const d = new Date(startedAt);
     d.setHours(h, m, 0, 0);
 
-    // Don't allow future times
     if (d.getTime() > Date.now()) {
       d.setDate(d.getDate() - 1);
     }
@@ -58,6 +73,25 @@ export function FastingDisplay({ elapsedMs, startedAt, onAdjustStart }: FastingD
 
   return (
     <div className="flex flex-col items-center gap-3">
+      {/* Countdown/countup label */}
+      {remainingMs !== null && !isComplete && (
+        <span
+          className="font-medium uppercase tracking-widest"
+          style={{ fontSize: 11, color: "var(--muted)" }}
+        >
+          remaining
+        </span>
+      )}
+      {isComplete && (
+        <span
+          className="font-medium uppercase tracking-widest"
+          style={{ fontSize: 11, color: "var(--sun-gold)" }}
+        >
+          Complete
+        </span>
+      )}
+
+      {/* Main time */}
       <span
         className="font-light tabular-nums"
         style={{
@@ -65,11 +99,23 @@ export function FastingDisplay({ elapsedMs, startedAt, onAdjustStart }: FastingD
           lineHeight: 1,
           letterSpacing: "-0.02em",
           textShadow: "var(--glow)",
+          opacity: isComplete ? 0.4 : 1,
         }}
       >
         {hours}:{pad(minutes)}:{pad(seconds)}
       </span>
 
+      {/* Secondary info line */}
+      {remainingMs !== null && !isComplete && (
+        <span
+          className="font-normal tabular-nums"
+          style={{ fontSize: 13, color: "var(--muted)" }}
+        >
+          {elapsedHours}h {pad(elapsedMinutes)}m of {targetHours}h
+        </span>
+      )}
+
+      {/* Since time (tappable to edit) */}
       {startTime && !editing && (
         <button
           onClick={openEditor}
@@ -88,11 +134,7 @@ export function FastingDisplay({ elapsedMs, startedAt, onAdjustStart }: FastingD
             value={editHour}
             onChange={(e) => setEditHour(e.target.value.replace(/\D/g, "").slice(0, 2))}
             className="w-8 text-center bg-transparent border-b outline-none tabular-nums"
-            style={{
-              fontSize: 13,
-              color: "var(--fg)",
-              borderColor: "var(--muted)",
-            }}
+            style={{ fontSize: 13, color: "var(--fg)", borderColor: "var(--muted)" }}
           />
           <span style={{ fontSize: 13, color: "var(--muted)" }}>:</span>
           <input
@@ -101,11 +143,7 @@ export function FastingDisplay({ elapsedMs, startedAt, onAdjustStart }: FastingD
             value={editMinute}
             onChange={(e) => setEditMinute(e.target.value.replace(/\D/g, "").slice(0, 2))}
             className="w-8 text-center bg-transparent border-b outline-none tabular-nums"
-            style={{
-              fontSize: 13,
-              color: "var(--fg)",
-              borderColor: "var(--muted)",
-            }}
+            style={{ fontSize: 13, color: "var(--fg)", borderColor: "var(--muted)" }}
           />
           <button
             onClick={() => setEditAmPm(editAmPm === "AM" ? "PM" : "AM")}
@@ -123,11 +161,7 @@ export function FastingDisplay({ elapsedMs, startedAt, onAdjustStart }: FastingD
           <button
             onClick={saveEdit}
             className="px-2 py-0.5 rounded font-medium"
-            style={{
-              fontSize: 11,
-              color: "var(--fg)",
-              opacity: 0.8,
-            }}
+            style={{ fontSize: 11, color: "var(--fg)", opacity: 0.8 }}
           >
             Done
           </button>
