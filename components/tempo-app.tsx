@@ -53,7 +53,7 @@ export function TempoApp() {
       </div>
 
       {/* Page indicator */}
-      <ModeDots activeMode={activeMode} />
+      <ModeDots activeMode={activeMode} onSelect={setActiveMode} />
     </div>
   );
 }

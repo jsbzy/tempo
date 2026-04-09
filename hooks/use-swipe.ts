@@ -19,7 +19,7 @@ export function useSwipe(
   const handlers = useSwipeable({
     onSwipedLeft,
     onSwipedRight,
-    trackMouse: false,
+    trackMouse: true,
     trackTouch: true,
     delta: 50,
     preventScrollOnSwipe: true,
